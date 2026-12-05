@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-05T06:52:35.356224Z",
+  "_captured_run_id": "r_dc1ed29a88eb4d3cb1a32a10c60fb420",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set TEMP.PUF_2012 has 4 observations and 29 variables.",
+    "NOTE: The data set TEMP.PUF_2013 has 4 observations and 29 variables.",
+    "NOTE: The data set TEMP.PUF_PSY_2012 has 3 observations and 13 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

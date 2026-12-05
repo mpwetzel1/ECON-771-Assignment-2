@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_puf_creds_collapse",
+  "source_file": "01_Prep.sas",
+  "source_blob_sha": "66287cd393068333ed8b52de9ebb8b6d1e04b2b3",
+  "source_commit": "68151fb5a3af9875e0995f6b0f24ca5546707a90",
+  "notes": "creds macro + 2012/2013 PUF data steps (INFILE swapped for inline tab-delimited datalines, 8 mock rows each), collapsepuf macro (loop bounded to 2012-2013), stack, PROC UNIVARIATE/SQL; trailing PROC PRINTs and %put added to show results; libname temp points at WORK"
+}

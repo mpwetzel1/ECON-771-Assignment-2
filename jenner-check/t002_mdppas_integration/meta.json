@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_mdppas_integration",
+  "source_file": "01_Prep.sas",
+  "source_blob_sha": "66287cd393068333ed8b52de9ebb8b6d1e04b2b3",
+  "source_commit": "68151fb5a3af9875e0995f6b0f24ca5546707a90",
+  "notes": "Question 2 integration-ratio block (all_mdppas split, sort, merge with always_integ, merge with puf_phyr, MEANS/FREQ) on small mock temp.MDPPAS_2012/2013 and temp.puf_phyr datasets; trailing PROC PRINTs added"
+}

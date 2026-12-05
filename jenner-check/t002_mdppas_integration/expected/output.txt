@@ -1,0 +1,49 @@
+                                                   The Jenner System              06:52 Saturday, December 5, 2026     1
+
+                                                  The MEANS Procedure
+
+                                                Analysis Variable : Age
+
+                           N            Mean         Std Dev         Minimum         Maximum
+                           -----------------------------------------------------------------
+                           5      43.6000000       8.2643814      36.0000000      53.0000000
+                           -----------------------------------------------------------------
+
+                                                   The Jenner System              06:52 Saturday, December 5, 2026     2
+
+                                                   The FREQ Procedure
+
+                                                                Cumulative    Cumulative
+                               year    Frequency     Percent     Frequency      Percent
+                               ---------------------------------------------------------
+                               2012           2       40.00             2        40.00
+                               2013           3       60.00             5       100.00
+                                                   The Jenner System              06:52 Saturday, December 5, 2026     3
+
+                                          spec_    spec_                                         line_
+                                birth_    prim_    prim_               OP_             Total_    srvc_
+          Obs     npi    sex      dt        1      1_name     year    Ratio    Int    Allowed     cnt     Age
+
+           1     1001     M         0      01      Family     2012     0.10     0       1200       40      52
+           2     1001     M         0      01      Family     2013     0.85     1       1500       45      53
+           3     1003     M      5649      08      Cardio     2012     0.30     0       3000       70      36
+           4     1003     M      5649      08      Cardio     2013     0.80     1       3100       75      37
+           5     1006     F      4415      06      Surgery    2013     0.60     0        400       10      40
+
+                                                   The Jenner System              06:52 Saturday, December 5, 2026     4
+
+                                  spec_    spec_
+                        birth_    prim_    prim_               pos_     pos_    pos_    pos_    perc_     OP_
+  Obs     npi    sex      dt        1      1_name     year    office     opd     asc     er      male    Ratio    Int
+
+   1     1005     M      2141      06      Surgery    2012       0        0       0      20      0.5       .       .
+
+                                                   The Jenner System              06:52 Saturday, December 5, 2026     5
+
+                                                       spec_    spec_
+                                             birth_    prim_    prim_                OP_
+                       Obs     npi    sex      dt        1      1_name      year    Ratio    Int
+
+                        1     1002     F      3726      11      Internal    2012     0.90     1
+                        2     1002     F      3726      11      Internal    2013     0.95     1
+

@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-05T06:52:35.356600Z",
+  "_captured_run_id": "r_8879de40372144b691b5f1a6073d3625",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set TEMP.MDPPAS_2012 has 5 observations and 11 variables.",
+    "NOTE: The data set TEMP.MDPPAS_2013 has 5 observations and 11 variables.",
+    "NOTE: The data set TEMP.PUF_PHYR has 8 observations and 5 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
