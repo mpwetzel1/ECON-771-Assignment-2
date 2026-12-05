@@ -1,0 +1,213 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          options mergenoby = error compress=binary ;
+NOTE: Option MERGENOBY changed to ERROR.
+NOTE: Option COMPRESS changed to BINARY.
+5          libname temp "%sysfunc(pathname(work))";
+NOTE: Library TEMP assigned path=/tmp/work/r_8879de40372144b691b5f1a6073d3625/work/a4f4229e-915a-4b97-86f3-199ce78b6c28.
+6
+7          /* Mock inputs standing in for temp.MDPPAS_<year> and temp.puf_phyr (built by the earlier steps) */
+8          data temp.MDPPAS_2012;
+9          	input npi sex $ birth_dt :date9. spec_prim_1 $ spec_prim_1_name :$20. year pos_office pos_opd pos_asc pos_er perc_male;
+10         	datalines;
+16         ;
+17         run;
+NOTE: DATA TEMP.MDPPAS_2012
+
+NOTE: Processing inline DATALINES (5 lines)
+
+NOTE: The data set TEMP.MDPPAS_2012 has 5 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+18         data temp.MDPPAS_2013;
+19         	input npi sex $ birth_dt :date9. spec_prim_1 $ spec_prim_1_name :$20. year pos_office pos_opd pos_asc pos_er perc_male;
+20         	datalines;
+26         ;
+27         run;
+NOTE: DATA TEMP.MDPPAS_2013
+
+NOTE: Processing inline DATALINES (5 lines)
+
+NOTE: The data set TEMP.MDPPAS_2013 has 5 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+28         data temp.puf_phyr;
+29         	input npi $ year NPI_N Total_Allowed line_srvc_cnt;
+30         	datalines;
+39         ;
+40         run;
+NOTE: DATA TEMP.PUF_PHYR
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: The data set TEMP.PUF_PHYR has 8 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+41
+42         /* ---- original code from 01_Prep.sas, Question 2 ---- */
+43         /* Define integration as:*/
+44         /*	  INT = [(HOPD/(HOPD+OFFICE+ASC)>= 0.75] */
+45         data all_mdppas (drop = pos: perc:)
+46         	temp.excluded1 /* Physicians who are excluded due to having 0 share in office/op/asc */
+47         	temp.always_integ; /* List of physicians who were already integrated in 2012 */
+48         	set temp.MDPPAS_:;
+49         	/* Drop therapists, PAs, NPs, LCSWs, Dentists */
+50         	where spec_prim_1 not in ("42", "43", "50", "65", "67", "80", "89", "97", "C5");
+51
+52         	/* Calculate integration */
+53         	OP_Ratio = pos_opd/(pos_office+pos_opd+pos_asc);
+54         	if missing(OP_Ratio) then do;
+55         		output temp.excluded1;
+56         	end;
+57         	if not missing(OP_Ratio) then do;
+58         		Int = (OP_Ratio >= 0.75);
+59         		output all_mdppas;
+60         		if int = 1 and year = 2012 then output temp.always_integ;
+61         	end;
+62         run;
+NOTE: DATA WORK.ALL_MDPPAS TEMP.EXCLUDED1 TEMP.ALWAYS_INTEG
+
+NOTE: Multi-output DATA step splits stream into: all_mdppas temp.excluded1 temp.always_integ
+NOTE: Division by zero detected at line 53 column 20.
+npi=1005 sex=M birth_dt=2141 spec_prim_1=06 spec_prim_1_name=Surgery year=2012 pos_office=0 pos_opd=0 pos_asc=0
+pos_er=20 perc_male=0.5 OP_Ratio=. Int=. _ERROR_=1 _N_=4
+NOTE: Mathematical operations could not be performed at the following
+      places. The results of the operations have been set to missing
+      values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      1 at 53:20
+
+NOTE: There were 4 observations read from the data set TEMP.MDPPAS_2012.
+      WHERE spec_prim_1 not in ('42', '43', '50', '65', '67', '80', '89', '97', 'C5');
+NOTE: There were 4 observations read from the data set TEMP.MDPPAS_2013.
+      WHERE spec_prim_1 not in ('42', '43', '50', '65', '67', '80', '89', '97', 'C5');
+NOTE: The data set WORK.ALL_MDPPAS has 7 observations and 8 variables.
+NOTE: The data set TEMP.EXCLUDED1 has 1 observations and 13 variables.
+NOTE: The data set TEMP.ALWAYS_INTEG has 1 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+63
+64         /* Prep to exclude physicians who were already integrated in 2012 */
+65         proc sort data = all_mdppas;
+66         	by npi year;
+67         run;
+NOTE: PROC SORT data=WORK.ALL_MDPPAS
+
+NOTE: There were 7 observations read from the data set WORK.ALL_MDPPAS.
+NOTE: The data set WORK.ALL_MDPPAS has 7 observations and 8 variables.
+NOTE: PROC SORT statement used.
+68
+69         proc sort data = temp.always_integ;
+70         	by npi;
+71         run;
+NOTE: PROC SORT data=TEMP.ALWAYS_INTEG
+
+NOTE: There were 1 observations read from the data set TEMP.ALWAYS_INTEG.
+NOTE: The data set TEMP.ALWAYS_INTEG has 1 observations and 13 variables.
+NOTE: PROC SORT statement used.
+72
+73         /* Turn off compression because R doesn't like it */
+74         options compress = no;
+NOTE: Option COMPRESS changed to NO.
+75
+76         data temp.all_mdppas
+77         	temp.excluded2;
+78         	merge all_mdppas (in=a drop = ) temp.always_integ (in=b keep = npi);
+79         	by npi;
+80
+81
+82         	if a and not b then output temp.all_mdppas;
+83         		else if a and b then output temp.excluded2;
+84         run;
+NOTE: DATA TEMP.ALL_MDPPAS TEMP.EXCLUDED2
+
+NOTE: Multi-output DATA step splits stream into: temp.all_mdppas temp.excluded2
+
+NOTE: There were 7 observations read from the data set WORK.ALL_MDPPAS.
+NOTE: There were 1 observations read from the data set TEMP.ALWAYS_INTEG.
+NOTE: The data set TEMP.ALL_MDPPAS has 5 observations and 8 variables.
+NOTE: The data set TEMP.EXCLUDED2 has 2 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+85
+86         options compress=binary;
+NOTE: Option COMPRESS changed to BINARY.
+87
+88         /* Merge physician integration ratio with service counts */
+89         proc sort data = temp.puf_phyr;
+90         	by npi year;
+91         run;
+NOTE: PROC SORT data=TEMP.PUF_PHYR
+
+NOTE: There were 8 observations read from the data set TEMP.PUF_PHYR.
+NOTE: The data set TEMP.PUF_PHYR has 8 observations and 5 variables.
+NOTE: PROC SORT statement used.
+92
+93         data temp.ppas_puf
+94         	exclude_mismatch;
+95         	merge temp.all_mdppas (in=a keep = npi sex birth_dt spec_prim_1 spec_prim_1_name year op_ratio int)
+96         		temp.puf_phyr (in=b drop = npi rename = (npi_n = npi));
+97         	by npi year;
+98
+99         	Age = intck("year", birth_dt, mdy(01, 01, year), "continuous");
+100
+101        	if a and b then output temp.ppas_puf;
+102        		else output exclude_mismatch;
+103        run;
+NOTE: DATA TEMP.PPAS_PUF WORK.EXCLUDE_MISMATCH
+
+NOTE: Multi-output DATA step splits stream into: temp.ppas_puf exclude_mismatch
+
+NOTE: There were 5 observations read from the data set TEMP.ALL_MDPPAS.
+NOTE: There were 8 observations read from the data set TEMP.PUF_PHYR.
+NOTE: The data set TEMP.PPAS_PUF has 5 observations and 11 variables.
+NOTE: The data set WORK.EXCLUDE_MISMATCH has 3 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+104
+105        /* Check that things make sense */
+106        proc means data = temp.ppas_puf;
+107        	var age ;
+108        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+109
+110        proc freq data = temp.ppas_puf;
+111        	table year;
+112        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+113
+114        /* Print the results of the steps above */
+115        proc print data = temp.ppas_puf; run;
+NOTE: PROC PRINT data=TEMP.PPAS_PUF
+
+
+NOTE: There were 5 observations read from the data set TEMP.PPAS_PUF.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+116        proc print data = temp.excluded1; run;
+NOTE: PROC PRINT data=TEMP.EXCLUDED1
+
+
+NOTE: There were 1 observations read from the data set TEMP.EXCLUDED1.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+117        proc print data = temp.excluded2; run;
+NOTE: PROC PRINT data=TEMP.EXCLUDED2
+
+
+NOTE: There were 2 observations read from the data set TEMP.EXCLUDED2.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

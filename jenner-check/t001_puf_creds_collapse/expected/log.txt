@@ -1,0 +1,378 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          options mergenoby = error compress=binary ;
+NOTE: Option MERGENOBY changed to ERROR.
+NOTE: Option COMPRESS changed to BINARY.
+5          libname temp "%sysfunc(pathname(work))";
+NOTE: Library TEMP assigned path=/tmp/work/r_dc1ed29a88eb4d3cb1a32a10c60fb420/work/ec549594-f1cd-42f2-b6db-774c8ed7f2df.
+6
+7          /* Subroutine to deal with this credential mess */
+8          %macro creds;
+9          	NewCred = compress(upcase(nppes_credentials), " ", "AK");
+10         	/* Drop fake MDs */
+11         	NewCred = tranwrd(NewCred, "DMD", "~");
+12         	NewCred = tranwrd(NewCred, "MDT", "~");
+13         	NewCred = tranwrd(NewCred, "NMD", "~");
+14         	/* Keep real MDs */
+15         	if  find(NewCred, "MD") > 0 or find(NewCred, "MEDICALDOCTOR" )>0;
+16         %mend creds;
+17
+18         DATA temp.puf_2012;
+19         	LENGTH
+20         		npi              					$ 10
+21         		nppes_provider_last_org_name 		$ 70
+22         		nppes_provider_first_name 			$ 20
+23         		nppes_provider_mi					$ 1
+24         		nppes_credentials 					$ 20
+25         		nppes_provider_gender				$ 1
+26         		nppes_entity_code 					$ 1
+27         		nppes_provider_street1 				$ 55
+28         		nppes_provider_street2				$ 55
+29         		nppes_provider_city 				$ 40
+30         		nppes_provider_zip 					$ 20
+31         		nppes_provider_state				$ 2
+32         		nppes_provider_country				$ 2
+33         		provider_type 						$ 43
+34         		medicare_participation_indicator 	$ 1
+35         		place_of_service					$ 1
+36         		hcpcs_code       					$ 5
+37         		hcpcs_description 					$ 256
+38         		hcpcs_drug_indicator				$ 1
+39         		line_srvc_cnt      					8
+40         		bene_unique_cnt    					8
+41         		bene_day_srvc_cnt   				8
+42         		average_Medicare_allowed_amt   		8
+43         		stdev_Medicare_allowed_amt  		8
+44         		average_submitted_chrg_amt  		8
+45         		stdev_submitted_chrg_amt   			8
+46         		average_Medicare_payment_amt   		8
+47         		stdev_Medicare_payment_amt   		8;
+48
+49         	INFILE datalines
+50         		lrecl=32767
+51         		dlm='09'x
+52         		pad missover
+53         		firstobs = 3
+54         		dsd;
+55
+56         	INPUT
+57         		npi
+58         		nppes_provider_last_org_name
+59         		nppes_provider_first_name
+60         		nppes_provider_mi
+61         		nppes_credentials
+62         		nppes_provider_gender
+63         		nppes_entity_code
+64         		nppes_provider_street1
+65         		nppes_provider_street2
+66         		nppes_provider_city
+67         		nppes_provider_zip
+68         		nppes_provider_state
+69         		nppes_provider_country
+70         		provider_type
+71         		medicare_participation_indicator
+72         		place_of_service
+73         		hcpcs_code
+74         		hcpcs_description
+75         		hcpcs_drug_indicator
+76         		line_srvc_cnt
+77         		bene_unique_cnt
+78         		bene_day_srvc_cnt
+79         		average_Medicare_allowed_amt
+80         		stdev_Medicare_allowed_amt
+81         		average_submitted_chrg_amt
+82         		stdev_submitted_chrg_amt
+83         		average_Medicare_payment_amt
+84         		stdev_Medicare_payment_amt;
+85
+86         	LABEL
+87         		npi     							= "National Provider Identifier"
+88         		nppes_provider_last_org_name 		= "Last Name/Organization Name of the Provider"
+89         		nppes_provider_first_name 			= "First Name of the Provider"
+90         		nppes_provider_mi					= "Middle Initial of the Provider"
+91         		nppes_credentials 					= "Credentials of the Provider"
+92         		nppes_provider_gender 				= "Gender of the Provider"
+93         		nppes_entity_code 					= "Entity Type of the Provider"
+94         		nppes_provider_street1 				= "Street Address 1 of the Provider"
+95         		nppes_provider_street2 				= "Street Address 2 of the Provider"
+96         		nppes_provider_city 				= "City of the Provider"
+97         		nppes_provider_zip 					= "Zip Code of the Provider"
+98         		nppes_provider_state 				= "State Code of the Provider"
+99         		nppes_provider_country 				= "Country Code of the Provider"
+100        		provider_type	 					= "Provider Type of the Provider"
+101        		medicare_participation_indicator 	= "Medicare Participation Indicator"
+102        		place_of_service 					= "Place of Service"
+103        		hcpcs_code       					= "HCPCS Code"
+104        		hcpcs_description 					= "HCPCS Description"
+105        		hcpcs_drug_indicator				= "Identifies HCPCS As Drug Included in the ASP Drug List"
+106        		line_srvc_cnt    					= "Number of Services"
+107        		bene_unique_cnt  					= "Number of Medicare Beneficiaries"
+108        		bene_day_srvc_cnt 					= "Number of Distinct Medicare Beneficiary/Per Day Services"
+109        		average_Medicare_allowed_amt 		= "Average Medicare Allowed Amount"
+110        		stdev_Medicare_allowed_amt 			= "Standard Deviation of Medicare Allowed Amount"
+111        		average_submitted_chrg_amt 			= "Average Submitted Charge Amount"
+112        		stdev_submitted_chrg_amt 			= "Standard Deviation of Submitted Charge Amount"
+113        		average_Medicare_payment_amt 		= "Average Medicare Payment Amount"
+114        		stdev_Medicare_payment_amt 			= "Standard Deviation of Medicare Payment Amount";
+115
+116        		/* Only keep MDs  */
+117        		%creds;
+118        	datalines;
+129        ;
+130        RUN;
+NOTE: DATA TEMP.PUF_2012
+
+NOTE: Processing inline DATALINES (10 lines)
+
+NOTE: The data set TEMP.PUF_2012 has 4 observations and 29 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+131
+132
+133
+134
+135        DATA temp.puf_2013;
+136        	LENGTH
+137        		npi              					$ 10
+138        		nppes_provider_last_org_name 		$ 70
+139        		nppes_provider_first_name 			$ 20
+140        		nppes_provider_mi					$ 1
+141        		nppes_credentials 					$ 20
+142        		nppes_provider_gender				$ 1
+143        		nppes_entity_code 					$ 1
+144        		nppes_provider_street1 				$ 55
+145        		nppes_provider_street2				$ 55
+146        		nppes_provider_city 				$ 40
+147        		nppes_provider_zip 					$ 20
+148        		nppes_provider_state				$ 2
+149        		nppes_provider_country				$ 2
+150        		provider_type 						$ 43
+151        		medicare_participation_indicator 	$ 1
+152        		place_of_service					$ 1
+153        		hcpcs_code       					$ 5
+154        		hcpcs_description 					$ 256
+155        		hcpcs_drug_indicator				$ 1
+156        		line_srvc_cnt      					8
+157        		bene_unique_cnt    					8
+158        		bene_day_srvc_cnt   				8
+159        		average_Medicare_allowed_amt   		8
+160        		stdev_Medicare_allowed_amt  		8
+161        		average_submitted_chrg_amt  		8
+162        		stdev_submitted_chrg_amt   			8
+163        		average_Medicare_payment_amt   		8
+164        		stdev_Medicare_payment_amt   		8;
+165
+166        	INFILE datalines
+167        		lrecl=32767
+168        		dlm='09'x
+169        		pad missover
+170        		firstobs = 3
+171        		dsd;
+172
+173        	INPUT
+174        		npi
+175        		nppes_provider_last_org_name
+176        		nppes_provider_first_name
+177        		nppes_provider_mi
+178        		nppes_credentials
+179        		nppes_provider_gender
+180        		nppes_entity_code
+181        		nppes_provider_street1
+182        		nppes_provider_street2
+183        		nppes_provider_city
+184        		nppes_provider_zip
+185        		nppes_provider_state
+186        		nppes_provider_country
+187        		provider_type
+188        		medicare_participation_indicator
+189        		place_of_service
+190        		hcpcs_code
+191        		hcpcs_description
+192        		hcpcs_drug_indicator
+193        		line_srvc_cnt
+194        		bene_unique_cnt
+195        		bene_day_srvc_cnt
+196        		average_Medicare_allowed_amt
+197        		stdev_Medicare_allowed_amt
+198        		average_submitted_chrg_amt
+199        		stdev_submitted_chrg_amt
+200        		average_Medicare_payment_amt
+201        		stdev_Medicare_payment_amt;
+202
+203        	LABEL
+204        		npi     							= "National Provider Identifier"
+205        		nppes_provider_last_org_name 		= "Last Name/Organization Name of the Provider"
+206        		nppes_provider_first_name 			= "First Name of the Provider"
+207        		nppes_provider_mi					= "Middle Initial of the Provider"
+208        		nppes_credentials 					= "Credentials of the Provider"
+209        		nppes_provider_gender 				= "Gender of the Provider"
+210        		nppes_entity_code 					= "Entity Type of the Provider"
+211        		nppes_provider_street1 				= "Street Address 1 of the Provider"
+212        		nppes_provider_street2 				= "Street Address 2 of the Provider"
+213        		nppes_provider_city 				= "City of the Provider"
+214        		nppes_provider_zip 					= "Zip Code of the Provider"
+215        		nppes_provider_state 				= "State Code of the Provider"
+216        		nppes_provider_country 				= "Country Code of the Provider"
+217        		provider_type	 					= "Provider Type of the Provider"
+218        		medicare_participation_indicator 	= "Medicare Participation Indicator"
+219        		place_of_service 					= "Place of Service"
+220        		hcpcs_code       					= "HCPCS Code"
+221        		hcpcs_description 					= "HCPCS Description"
+222        		hcpcs_drug_indicator				= "Identifies HCPCS As Drug Included in the ASP Drug List"
+223        		line_srvc_cnt    					= "Number of Services"
+224        		bene_unique_cnt  					= "Number of Medicare Beneficiaries"
+225        		bene_day_srvc_cnt 					= "Number of Distinct Medicare Beneficiary/Per Day Services"
+226        		average_Medicare_allowed_amt 		= "Average Medicare Allowed Amount"
+227        		stdev_Medicare_allowed_amt 			= "Standard Deviation of Medicare Allowed Amount"
+228        		average_submitted_chrg_amt 			= "Average Submitted Charge Amount"
+229        		stdev_submitted_chrg_amt 			= "Standard Deviation of Submitted Charge Amount"
+230        		average_Medicare_payment_amt 		= "Average Medicare Payment Amount"
+231        		stdev_Medicare_payment_amt 			= "Standard Deviation of Medicare Payment Amount";
+232
+233        		%creds;
+234        	datalines;
+245        ;
+246        RUN;
+NOTE: DATA TEMP.PUF_2013
+
+NOTE: Processing inline DATALINES (10 lines)
+
+NOTE: The data set TEMP.PUF_2013 has 4 observations and 29 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+247
+248
+249        /* Import 2014-2017 */
+250
+251        /*----------------------------------*/
+252
+253        /* Iterate at year level b/c this laptop is not built for this */
+254        %macro collapsepuf;
+255
+256        	%let yr = 2012;
+257        	%do %while (&yr. <= 2013);
+258
+259        	/* Calculate total spending per service at physician/year level */
+260        	options compress=no;
+261        	data temp.puf_psy_&yr. (drop = medicare_participation_indicator nppes_provider_country);
+262        		set temp.puf_&yr. (keep =
+263        					npi
+264        					nppes_entity_code
+265        					nppes_provider_state
+266        					nppes_provider_country
+267        					provider_type
+268        					medicare_participation_indicator
+269        					place_of_service
+270        					hcpcs_code
+271        					line_srvc_cnt
+272        					bene_unique_cnt
+273        					bene_day_srvc_cnt
+274        					average_Medicare_allowed_amt
+275        					average_Medicare_payment_amt)	;
+276
+277        		where medicare_participation_indicator = "Y" and nppes_provider_country = "US";
+278
+279        		Total_Allowed = average_Medicare_allowed_amt*line_srvc_cnt;
+280        		Year = &yr.;
+281
+282        		label Total_Allowed = "Total Amt Allowed";
+283        	run;
+284        	options compress=binary;
+285
+286        	/* Roll up at physician-year level */
+287        	proc means data = temp.puf_psy_&yr. noprint nway;
+288        		output out = temp.puf_phyr_&yr.
+289        		sum(line_srvc_cnt bene_unique_cnt average_Medicare_allowed_amt average_Medicare_payment_amt Total_Allowed) =;
+290        		class npi;
+291        		id year;
+292        	run;
+293
+294        	%let yr = %eval(&yr.+1);
+295        	%end;
+296
+297        %mend collapsepuf;
+298
+299        %collapsepuf;
+NOTE: Option COMPRESS changed to NO.
+NOTE: DATA TEMP.PUF_PSY_2012
+
+
+NOTE: There were 3 observations read from the data set TEMP.PUF_2012.
+      WHERE (medicare_participation_indicator='Y') and (nppes_provider_country='US');
+NOTE: The data set TEMP.PUF_PSY_2012 has 3 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: Option COMPRESS changed to BINARY.
+NOTE: PROC MEANS
+NOTE: Output dataset TEMP.PUF_PHYR_2012 has 3 observations and 9 variables.
+NOTE: PROC MEANS statement used.
+NOTE: Option COMPRESS changed to NO.
+NOTE: DATA TEMP.PUF_PSY_2013
+
+
+NOTE: There were 3 observations read from the data set TEMP.PUF_2013.
+      WHERE (medicare_participation_indicator='Y') and (nppes_provider_country='US');
+NOTE: The data set TEMP.PUF_PSY_2013 has 3 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: Option COMPRESS changed to BINARY.
+NOTE: PROC MEANS
+NOTE: Output dataset TEMP.PUF_PHYR_2013 has 3 observations and 9 variables.
+NOTE: PROC MEANS statement used.
+300
+301        data temp.puf_phyr (drop = _TYPE_ _FREQ_);
+302        	set temp.puf_phyr_:;
+303
+304        	NPI_N = input(npi, best32.);
+305        run;
+NOTE: DATA TEMP.PUF_PHYR
+
+
+NOTE: There were 3 observations read from the data set TEMP.PUF_PHYR_2012.
+NOTE: There were 3 observations read from the data set TEMP.PUF_PHYR_2013.
+NOTE: The data set TEMP.PUF_PHYR has 6 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+306
+307        proc univariate data = temp.puf_phyr outtable = summary noprint;
+308        	var Total_Allowed line_srvc_cnt bene_unique_cnt;
+309        run;
+NOTE: PROC UNIVARIATE
+NOTE: OUTTABLE dataset written to WORK.SUMMARY
+310
+311        /* All three have same N */
+312        proc sql noprint;
+313        	select _NOBS_ into :N
+314        	from summary;
+315        quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+316
+317
+318        /* Print the results of the steps above */
+319        proc print data = temp.puf_phyr; run;
+NOTE: PROC PRINT data=TEMP.PUF_PHYR
+
+
+NOTE: There were 6 observations read from the data set TEMP.PUF_PHYR.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+320        proc print data = summary; var _VAR_ _NOBS_ _MEAN_ _MIN_ _MAX_; run;
+NOTE: PROC PRINT data=WORK.SUMMARY
+
+
+NOTE: There were 3 observations read from the data set WORK.SUMMARY.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+321        %put N=&N.;
+N=       6

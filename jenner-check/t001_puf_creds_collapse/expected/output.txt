@@ -1,0 +1,22 @@
+                                                   The Jenner System              06:52 Saturday, December 5, 2026     1
+
+                                                              average_     average_
+                                         line_     bene_     Medicare_    Medicare_
+                                         srvc_    unique_     allowed_     payment_     Total_
+            Obs    npi           Year     cnt       cnt         amt          amt       Allowed       NPI_N
+
+             1     1000000001    2012      10         8         50.0          40         500.0    1000000001
+             2     1000000002    2012      13         9         57.5          46         747.5    1000000002
+             3     1000000003    2012      31        15        102.5          82        3177.5    1000000003
+             4     1000000001    2013      10         8         50.0          40         500.0    1000000001
+             5     1000000002    2013      13         9         57.5          46         747.5    1000000002
+             6     1000000003    2013      31        15        102.5          82        3177.5    1000000003
+
+                                                   The Jenner System              06:52 Saturday, December 5, 2026     2
+
+                             Obs    _VAR_              _NOBS_     _MEAN_    _MIN_     _MAX_
+
+                              1     Total_Allowed         6      1475.00     500     3177.5
+                              2     line_srvc_cnt         6        18.00      10       31.0
+                              3     bene_unique_cnt       6        10.67       8       15.0
+
